@@ -1,0 +1,60 @@
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "id": "customer_base"
+    },
+    {
+      "id": "int_customers_per_store"
+    },
+    {
+      "id": "stg_payment"
+    },
+    {
+      "id": "int_revenue_by_date"
+    },
+    {
+      "id": "cumulative_revenue"
+    },
+    {
+      "id": "public_payment"
+    },
+    {
+      "id": "int_customers_per_store_snapshot"
+    }
+  ],
+  "edges": [
+    {
+      "type": "sql",
+      "file_path": "dbt_project\\models\\intermediate\\int_customers_per_store.sql",
+      "source": "customer_base",
+      "target": "int_customers_per_store"
+    },
+    {
+      "type": "sql",
+      "file_path": "dbt_project\\snapshots\\int_customers_per_store_snapshot.sql",
+      "source": "int_customers_per_store",
+      "target": "int_customers_per_store_snapshot"
+    },
+    {
+      "type": "sql",
+      "file_path": "dbt_project\\models\\intermediate\\int_revenue_by_date.sql",
+      "source": "stg_payment",
+      "target": "int_revenue_by_date"
+    },
+    {
+      "type": "sql",
+      "file_path": "dbt_project\\models\\marts\\cumulative_revenue.sql",
+      "source": "int_revenue_by_date",
+      "target": "cumulative_revenue"
+    },
+    {
+      "type": "sql",
+      "file_path": "dbt_project\\models\\staging\\stg_payment.sql",
+      "source": "public_payment",
+      "target": "stg_payment"
+    }
+  ]
+}

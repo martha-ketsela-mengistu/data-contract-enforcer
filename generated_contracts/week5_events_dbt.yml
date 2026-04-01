@@ -1,0 +1,47 @@
+version: 2
+models:
+- name: week5-events
+  description: Auto-generated dbt model for week5-events
+  columns:
+  - name: event_id
+    tests:
+    - not_null
+    - unique
+  - name: timestamp
+    tests:
+    - not_null
+    - unique
+  - name: session_id
+    tests:
+    - not_null
+  - name: agent_id
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - pipeline-runner-doc
+        - unknown_agent
+  - name: event_type
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - STARTED
+        - NODE_EXECUTION
+        - TOOL_CALL
+        - COMPLETED
+        - ERROR
+  - name: payload.duration_ms
+    tests:
+    - not_null
+  - name: payload.node_name
+    tests: []
+  - name: payload.tool_name
+    tests:
+    - accepted_values:
+        values:
+        - docling_extraction
+  - name: payload.llm_tokens_used
+    tests: []
+  - name: payload.error_details
+    tests: []

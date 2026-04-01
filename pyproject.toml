@@ -14,6 +14,7 @@ dependencies = [
     "pandas>=2.3.3",
     "pyyaml>=6.0.3",
     "scikit-learn>=1.8.0",
+    "setuptools<70.0.0",
     "soda-core>=4.3.0",
     "ydata-profiling>=4.18.1",
 ]

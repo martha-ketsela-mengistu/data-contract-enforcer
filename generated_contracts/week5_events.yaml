@@ -1,0 +1,86 @@
+kind: DataContract
+apiVersion: v3.0.0
+id: week5-events
+info:
+  title: Auto-generated contract for week5-events
+  version: 1.0.0
+  owner: generated-by-enforcer
+servers:
+  local:
+    type: local
+    path: outputs/migrate/data/week5/events.jsonl
+    format: jsonl
+schema:
+  event_id:
+    type: string
+    required: true
+    unique: true
+    description: Auto-inferred field event_id
+  timestamp:
+    type: string
+    required: true
+    unique: true
+    description: Auto-inferred field timestamp
+  session_id:
+    type: string
+    required: true
+    description: Auto-inferred field session_id
+  agent_id:
+    type: string
+    required: true
+    enum:
+    - pipeline-runner-doc
+    - unknown_agent
+    description: Auto-inferred field agent_id
+  event_type:
+    type: string
+    required: true
+    enum:
+    - STARTED
+    - NODE_EXECUTION
+    - TOOL_CALL
+    - COMPLETED
+    - ERROR
+    description: Auto-inferred field event_type
+  payload.duration_ms:
+    type: number
+    required: true
+    minimum: 0.0
+    maximum: 461863.0
+    description: Auto-inferred field payload.duration_ms
+  payload.node_name:
+    type: string
+    required: false
+    description: Auto-inferred field payload.node_name
+  payload.tool_name:
+    type: string
+    required: false
+    enum:
+    - docling_extraction
+    description: Auto-inferred field payload.tool_name
+  payload.llm_tokens_used:
+    type: number
+    required: false
+    minimum: 0.0
+    maximum: 1307.0
+    description: Auto-inferred field payload.llm_tokens_used
+  payload.error_details:
+    type: string
+    required: false
+    description: Auto-inferred field payload.error_details
+quality:
+  type: SodaChecks
+  specification:
+    checks for week5-events:
+    - '- row_count >= 399'
+    - '- missing_count(event_id) = 0'
+    - '- duplicate_count(event_id) = 0'
+    - '- missing_count(timestamp) = 0'
+    - '- duplicate_count(timestamp) = 0'
+    - '- missing_count(session_id) = 0'
+    - '- missing_count(agent_id) = 0'
+    - '- missing_count(event_type) = 0'
+    - '- missing_count(payload.duration_ms) = 0'
+lineage:
+  upstream: []
+  downstream: []

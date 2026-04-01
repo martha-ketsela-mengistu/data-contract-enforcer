@@ -1,0 +1,57 @@
+version: 2
+models:
+- name: week3-extractions
+  description: Auto-generated dbt model for week3-extractions
+  columns:
+  - name: doc_id
+    tests:
+    - not_null
+    - unique
+  - name: source_path
+    tests:
+    - not_null
+  - name: source_hash
+    tests:
+    - not_null
+  - name: entities
+    tests: []
+  - name: extraction_model
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - unknown
+  - name: processing_time_ms
+    tests:
+    - not_null
+  - name: extracted_at
+    tests:
+    - not_null
+  - name: token_count.input
+    tests:
+    - not_null
+  - name: token_count.output
+    tests:
+    - not_null
+  - name: extracted_facts.fact_id
+    tests:
+    - not_null
+    - unique
+  - name: extracted_facts.text
+    tests:
+    - not_null
+  - name: extracted_facts.entity_refs
+    tests:
+    - not_null
+  - name: extracted_facts.confidence
+    tests:
+    - not_null
+  - name: extracted_facts.page_ref
+    tests:
+    - not_null
+  - name: extracted_facts.source_excerpt
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - unknown

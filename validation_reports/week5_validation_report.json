@@ -1,0 +1,12 @@
+{
+  "report_id": "f0ae8751-b88b-4976-b3f6-c8357d0da4a1",
+  "contract_id": "week5-events",
+  "snapshot_id": "ca1037b85c1dccff42b1a58e7ee53e3eb3d25779c7113e5aa5e1dce12795dfd7",
+  "run_timestamp": "2026-04-02T03:02:55.614666Z",
+  "total_checks": 12,
+  "passed": 12,
+  "failed": 0,
+  "warned": 0,
+  "errored": 0,
+  "results": []
+}

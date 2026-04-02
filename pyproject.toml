@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=0.88.0",
+    "duckdb>=1.5.1",
     "gitpython>=3.1.46",
     "jsonschema>=4.26.0",
     "langsmith>=0.7.24",

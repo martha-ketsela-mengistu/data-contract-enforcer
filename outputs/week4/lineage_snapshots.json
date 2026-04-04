@@ -4,57 +4,63 @@
   "graph": {},
   "nodes": [
     {
-      "id": "customer_base"
+      "id": "rules_path"
     },
     {
-      "id": "int_customers_per_store"
+      "id": "output_path"
     },
     {
-      "id": "stg_payment"
+      "id": "profile_path"
     },
     {
-      "id": "int_revenue_by_date"
+      "id": "file_path"
     },
     {
-      "id": "cumulative_revenue"
+      "id": "input_path"
     },
     {
-      "id": "public_payment"
+      "id": "self.ledger_path"
     },
     {
-      "id": "int_customers_per_store_snapshot"
+      "id": "f\"extracted/{profile.document_id}.jsonl\""
     }
   ],
   "edges": [
     {
-      "type": "sql",
-      "file_path": "dbt_project\\models\\intermediate\\int_customers_per_store.sql",
-      "source": "customer_base",
-      "target": "int_customers_per_store"
+      "type": "python",
+      "file_path": "scripts\\generate_profiles.py",
+      "source": "rules_path",
+      "target": "output_path"
     },
     {
-      "type": "sql",
-      "file_path": "dbt_project\\snapshots\\int_customers_per_store_snapshot.sql",
-      "source": "int_customers_per_store",
-      "target": "int_customers_per_store_snapshot"
+      "type": "python",
+      "file_path": "tests\\verify_extraction.py",
+      "source": "rules_path",
+      "target": "f\"extracted/{profile.document_id}.jsonl\""
     },
     {
-      "type": "sql",
-      "file_path": "dbt_project\\models\\intermediate\\int_revenue_by_date.sql",
-      "source": "stg_payment",
-      "target": "int_revenue_by_date"
+      "type": "python",
+      "file_path": "src\\server.py",
+      "source": "profile_path",
+      "target": "file_path"
     },
     {
-      "type": "sql",
-      "file_path": "dbt_project\\models\\marts\\cumulative_revenue.sql",
-      "source": "int_revenue_by_date",
-      "target": "cumulative_revenue"
+      "type": "python",
+      "file_path": "src\\server.py",
+      "source": "profile_path",
+      "target": "profile_path"
     },
     {
-      "type": "sql",
-      "file_path": "dbt_project\\models\\staging\\stg_payment.sql",
-      "source": "public_payment",
-      "target": "stg_payment"
+      "type": "python",
+      "file_path": "src\\agents\\indexer.py",
+      "source": "input_path",
+      "target": "self.ledger_path"
+    },
+    {
+      "type": "python",
+      "file_path": "src\\agents\\indexer.py",
+      "source": "input_path",
+      "target": "output_path"
     }
   ]
 }

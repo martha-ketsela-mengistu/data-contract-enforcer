@@ -1,0 +1,119 @@
+kind: DataContract
+apiVersion: v3.0.0
+id: week3-document-refinery-extractions
+info:
+  title: Auto-generated contract for week3-document-refinery-extractions
+  version: 1.0.0
+  owner: generated-by-enforcer
+servers:
+  local:
+    type: local
+    path: outputs/migrate/data/week3/extractions.jsonl
+    format: jsonl
+schema:
+  doc_id:
+    type: string
+    required: true
+    unique: true
+    description: Auto-inferred field doc_id
+  source_path:
+    type: string
+    required: true
+    description: Auto-inferred field source_path
+  source_hash:
+    type: string
+    required: true
+    description: Auto-inferred field source_hash
+  entities:
+    type: string
+    required: false
+    description: Auto-inferred field entities
+  extraction_model:
+    type: string
+    required: true
+    enum:
+    - unknown
+    description: Auto-inferred field extraction_model
+  processing_time_ms:
+    type: number
+    required: true
+    minimum: 54.0
+    maximum: 1446598.0
+    description: Auto-inferred field processing_time_ms
+  extracted_at:
+    type: string
+    required: true
+    description: Auto-inferred field extracted_at
+  token_count.input:
+    type: number
+    required: true
+    minimum: 0.0
+    maximum: 0.0
+    description: Auto-inferred field token_count.input
+  token_count.output:
+    type: number
+    required: true
+    minimum: 0.0
+    maximum: 0.0
+    description: Auto-inferred field token_count.output
+  extracted_facts.fact_id:
+    type: string
+    required: true
+    unique: true
+    description: Auto-inferred field extracted_facts.fact_id
+  extracted_facts.text:
+    type: string
+    required: true
+    description: Auto-inferred field extracted_facts.text
+  extracted_facts.entity_refs:
+    type: string
+    required: true
+    description: Auto-inferred field extracted_facts.entity_refs
+  extracted_facts.confidence:
+    type: number
+    required: true
+    minimum: 0.0
+    maximum: 1.0
+    description: Must be a probability fraction (0.0 to 1.0)
+  extracted_facts.page_ref:
+    type: number
+    required: true
+    minimum: 1.0
+    maximum: 15.0
+    description: Auto-inferred field extracted_facts.page_ref
+  extracted_facts.source_excerpt:
+    type: string
+    required: true
+    enum:
+    - unknown
+    description: Auto-inferred field extracted_facts.source_excerpt
+quality:
+  type: SodaChecks
+  specification:
+    checks for week3-document-refinery-extractions:
+    - '- row_count >= 598'
+    - '- missing_count(doc_id) = 0'
+    - '- duplicate_count(doc_id) = 0'
+    - '- missing_count(source_path) = 0'
+    - '- missing_count(source_hash) = 0'
+    - '- missing_count(extraction_model) = 0'
+    - '- missing_count(processing_time_ms) = 0'
+    - '- missing_count(extracted_at) = 0'
+    - '- missing_count(token_count.input) = 0'
+    - '- missing_count(token_count.output) = 0'
+    - '- missing_count(extracted_facts.fact_id) = 0'
+    - '- duplicate_count(extracted_facts.fact_id) = 0'
+    - '- missing_count(extracted_facts.text) = 0'
+    - '- missing_count(extracted_facts.entity_refs) = 0'
+    - '- missing_count(extracted_facts.confidence) = 0'
+    - '- min(extracted_facts.confidence) >= 0.0'
+    - '- max(extracted_facts.confidence) <= 1.0'
+    - '- missing_count(extracted_facts.page_ref) = 0'
+    - '- missing_count(extracted_facts.source_excerpt) = 0'
+lineage:
+  upstream: []
+  downstream_nodes_from_lineage: []
+  registry_subscribers:
+  - week4-cartographer
+  note: Blast radius uses registry_subscribers as primary source. downstream_nodes_from_lineage
+    is enrichment only.

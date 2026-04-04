@@ -1,0 +1,150 @@
+{
+  "week2-verdicts": {
+    "fields": {
+      "overall_score": {
+        "min": 1.9,
+        "max": 4.2,
+        "type": "number"
+      },
+      "confidence": {
+        "min": 0.0,
+        "max": 1.0,
+        "type": "number"
+      },
+      "scores.Git Forensic Analysis.score": {
+        "min": 1.0,
+        "max": 5.0,
+        "type": "number"
+      },
+      "scores.State Management Rigor.score": {
+        "min": 2.0,
+        "max": 5.0,
+        "type": "number"
+      },
+      "scores.Graph Orchestration Architecture.score": {
+        "min": 2.0,
+        "max": 5.0,
+        "type": "number"
+      },
+      "scores.Safe Tool Engineering.score": {
+        "min": 1.0,
+        "max": 5.0,
+        "type": "number"
+      },
+      "scores.Structured Output Enforcement.score": {
+        "min": 1.0,
+        "max": 5.0,
+        "type": "number"
+      },
+      "scores.Judicial Nuance and Dialectics.score": {
+        "min": 1.0,
+        "max": 5.0,
+        "type": "number"
+      },
+      "scores.Chief Justice Synthesis Engine.score": {
+        "min": 1.0,
+        "max": 5.0,
+        "type": "number"
+      },
+      "scores.Theoretical Depth (Documentation).score": {
+        "min": 1.0,
+        "max": 2.0,
+        "type": "number"
+      },
+      "scores.Report Accuracy (Cross-Reference).score": {
+        "min": 1.0,
+        "max": 4.0,
+        "type": "number"
+      },
+      "scores.Architectural Diagram Analysis.score": {
+        "min": 1.0,
+        "max": 1.0,
+        "type": "number"
+      }
+    },
+    "captured_from": "generated_contracts\\week2_verdicts_20260404.yaml"
+  },
+  "week3-document-refinery-extractions": {
+    "fields": {
+      "processing_time_ms": {
+        "min": 54.0,
+        "max": 1446598.0,
+        "type": "number"
+      },
+      "token_count.input": {
+        "min": 0.0,
+        "max": 0.0,
+        "type": "number"
+      },
+      "token_count.output": {
+        "min": 0.0,
+        "max": 0.0,
+        "type": "number"
+      },
+      "extracted_facts.confidence": {
+        "min": 0.0,
+        "max": 1.0,
+        "type": "number"
+      },
+      "extracted_facts.page_ref": {
+        "min": 1.0,
+        "max": 15.0,
+        "type": "number"
+      }
+    },
+    "captured_from": "generated_contracts\\week3_document_refinery_extractions.yaml"
+  },
+  "week3-extractions": {
+    "fields": {
+      "processing_time_ms": {
+        "min": 54.0,
+        "max": 1446598.0,
+        "type": "number"
+      },
+      "token_count.input": {
+        "min": 0.0,
+        "type": "number"
+      },
+      "token_count.output": {
+        "min": 0.0,
+        "type": "number"
+      },
+      "extracted_facts.confidence": {
+        "min": 0.0,
+        "max": 1.0,
+        "type": "number"
+      },
+      "extracted_facts.page_ref": {
+        "min": 1.0,
+        "max": 15.0,
+        "type": "number"
+      }
+    },
+    "captured_from": "generated_contracts\\week3_extractions.yaml"
+  },
+  "week4-lineage-snapshots": {
+    "fields": {
+      "edges.confidence": {
+        "min": 0.0,
+        "max": 1.0,
+        "type": "number"
+      }
+    },
+    "captured_from": "generated_contracts\\week4_lineage_snapshots_20260404.yaml"
+  },
+  "week5-events": {
+    "fields": {
+      "payload.duration_ms": {
+        "min": 0.0,
+        "max": 461863.0,
+        "type": "number"
+      },
+      "payload.llm_tokens_used": {
+        "min": 0.0,
+        "max": 1307.0,
+        "type": "number"
+      }
+    },
+    "captured_from": "generated_contracts\\week5_events.yaml"
+  }
+}

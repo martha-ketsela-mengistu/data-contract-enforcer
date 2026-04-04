@@ -1,4 +1,5 @@
 import argparse
+import sys
 import yaml
 import json
 import os
@@ -133,20 +134,37 @@ def run_duckdb_validation(conn: duckdb.DuckDBPyConnection, dataset_id: str, cont
     logger.info(f"Running DuckDB-native validation for {dataset_id}")
     results = {
         "status": "passed",
-        "metrics": {"total_checks": 0, "passed": 0, "failed": 0, "error": 0},
+        "metrics": {"total_checks": 0, "passed": 0, "failed": 0, "warned": 0, "error": 0},
         "failures": []
     }
     
     schema = contract.get("schema", {})
     for col, props in schema.items():
+        severity = props.get("severity", "CRITICAL").upper()
         # 1. Required Check
         if props.get("required"):
             results["metrics"]["total_checks"] += 1
+            # Check if column even exists in the table first
+            cols_in_table = [c[1] for c in conn.execute(f"PRAGMA table_info({dataset_id})").fetchall()]
+            if col not in cols_in_table:
+                if severity == "WARNING":
+                    results["metrics"]["warned"] += 1
+                    results["failures"].append({"check": f"missing_count({col}) = 0", "outcome": "warn", "details": "Column missing from data", "severity": "WARNING"})
+                else:
+                    results["status"] = "failed"
+                    results["metrics"]["failed"] += 1
+                    results["failures"].append({"check": f"missing_count({col}) = 0", "outcome": "fail", "details": "Column missing from data", "severity": "CRITICAL"})
+                continue
+
             count = conn.execute(f"SELECT COUNT(*) FROM {dataset_id} WHERE \"{col}\" IS NULL").fetchone()[0]
             if count > 0:
-                results["status"] = "failed"
-                results["metrics"]["failed"] += 1
-                results["failures"].append({"check": f"missing_count({col}) = 0", "outcome": "fail", "details": f"{count} nulls found"})
+                if severity == "WARNING":
+                    results["metrics"]["warned"] += 1
+                    results["failures"].append({"check": f"missing_count({col}) = 0", "outcome": "warn", "details": f"{count} nulls found", "severity": "WARNING"})
+                else:
+                    results["status"] = "failed"
+                    results["metrics"]["failed"] += 1
+                    results["failures"].append({"check": f"missing_count({col}) = 0", "outcome": "fail", "details": f"{count} nulls found", "severity": "CRITICAL"})
             else:
                 results["metrics"]["passed"] += 1
 
@@ -186,7 +204,14 @@ def run_duckdb_validation(conn: duckdb.DuckDBPyConnection, dataset_id: str, cont
 
     return results
 
-def run_validation(contract_path: str, data_path: str, output_path: str = None):
+def _parse_failing_count(details: str) -> int:
+    """Extract a row count from a failure details string like '42 nulls found'."""
+    try:
+        return int(details.split()[0])
+    except (ValueError, IndexError):
+        return 0
+
+def run_validation(contract_path: str, data_path: str, output_path: str = None, mode: str = "AUDIT"):
     logger.info(f"Starting validation for {data_path} using {contract_path}")
     
     with open(contract_path, 'r') as f:
@@ -221,7 +246,7 @@ def run_validation(contract_path: str, data_path: str, output_path: str = None):
         "total_checks": raw_results["metrics"]["total_checks"],
         "passed": raw_results["metrics"]["passed"],
         "failed": raw_results["metrics"]["failed"],
-        "warned": 0,
+        "warned": raw_results["metrics"].get("warned", 0),
         "errored": raw_results["metrics"]["error"],
         "results": []
     }
@@ -238,15 +263,19 @@ def run_validation(contract_path: str, data_path: str, output_path: str = None):
         if any(x in fail["check"].lower() for x in ["min", "max", "avg"]):
             check_type = "range"
         
+        status = "FAIL"
+        if fail.get("outcome") == "warn":
+            status = "WARN"
+
         final_report["results"].append({
             "check_id": f"{contract_id}.{fail['check']}",
             "column_name": col_match or "multiple",
             "check_type": check_type,
-            "status": "FAIL",
+            "status": status,
             "actual_value": fail.get("details", "unknown"),
             "expected": "valid",
-            "severity": "CRITICAL" if check_type == "structural" else "HIGH",
-            "records_failing": 0, # Placeholder if not using Soda's full record capture
+            "severity": fail.get("severity", "CRITICAL" if check_type == "structural" else "HIGH"),
+            "records_failing": _parse_failing_count(fail.get("details", "")),
             "sample_failing": [],
             "message": f"Violation of contract clause: {fail['check']}"
         })
@@ -257,13 +286,20 @@ def run_validation(contract_path: str, data_path: str, output_path: str = None):
     with open(output_path, 'w') as f:
         json.dump(final_report, f, indent=2)
     
-    if final_report["failed"] == 0 and final_report["errored"] == 0:
-        print(f"✅ Validation PASSED for {contract_id}")
+    passed = final_report["failed"] == 0 and final_report["errored"] == 0
+    if passed:
+        print(f"[PASS] [{mode}] Validation PASSED for {contract_id}")
     else:
-        print(f"❌ Validation FAILED for {contract_id}")
-        print(f"Found {final_report['failed']} violations. Report saved to {output_path}")
+        print(f"[FAIL] [{mode}] Validation FAILED for {contract_id}")
+        print(f"Found {final_report['failed']} violation(s). Report saved to {output_path}")
+        if mode == "WARN":
+            print(f"[WARN] Review required before promoting data.")
+        elif mode == "ENFORCE":
+            print(f"[ENFORCE] Pipeline blocked. Fix violations before proceeding.")
+            logger.error(f"ENFORCE mode: {final_report['failed']} failure(s) — exiting with code 1")
+            sys.exit(1)
 
-    logger.info(f"Validation complete. Status: {'PASS' if final_report['failed'] == 0 else 'FAIL'}")
+    logger.info(f"Validation complete. Status: {'PASS' if passed else 'FAIL'}")
     return final_report
 
 if __name__ == "__main__":
@@ -271,10 +307,13 @@ if __name__ == "__main__":
     parser.add_argument("--contract", type=str, required=True, help="Path to Bitol YAML contract")
     parser.add_argument("--data", type=str, required=True, help="Path to JSONL data file")
     parser.add_argument("--output", type=str, help="Output report path")
+    parser.add_argument("--mode", type=str, default="AUDIT",
+                        choices=["AUDIT", "WARN", "ENFORCE"],
+                        help="AUDIT: report only. WARN: print warnings. ENFORCE: exit(1) on failure.")
     args = parser.parse_args()
-    
+
     try:
-        run_validation(args.contract, args.data, args.output)
+        run_validation(args.contract, args.data, args.output, mode=args.mode)
     except Exception as e:
         logger.error(f"Runner failed: {e}")
         print(f"CRITICAL ERROR: {e}")

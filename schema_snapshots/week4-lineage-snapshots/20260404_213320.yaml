@@ -1,0 +1,136 @@
+kind: DataContract
+apiVersion: v3.0.0
+id: week4-lineage-snapshots
+info:
+  title: Auto-generated contract for week4-lineage-snapshots
+  version: 1.0.0
+  owner: generated-by-enforcer
+servers:
+  local:
+    type: local
+    path: outputs/week4/lineage_snapshots.jsonl
+    format: jsonl
+schema:
+  snapshot_id:
+    type: string
+    required: true
+    enum:
+    - 51c2dba3-1034-4203-a9b6-cbc178eb37ac
+    description: Auto-inferred field snapshot_id
+  codebase_root:
+    type: string
+    required: true
+    enum:
+    - g:/projects/document-intelligence-refinery
+    description: Auto-inferred field codebase_root
+  git_commit:
+    type: string
+    required: true
+    enum:
+    - unknown
+    description: Auto-inferred field git_commit
+  captured_at:
+    type: string
+    required: true
+    enum:
+    - '2026-04-04T20:57:50.063439+00:00'
+    description: Auto-inferred field captured_at
+  nodes.node_id:
+    type: string
+    required: true
+    description: Auto-inferred field nodes.node_id
+  nodes.type:
+    type: string
+    required: true
+    enum:
+    - FILE
+    description: Auto-inferred field nodes.type
+  nodes.label:
+    type: string
+    required: true
+    description: Auto-inferred field nodes.label
+  nodes.metadata.source:
+    type: string
+    required: true
+    enum:
+    - brownfield-cartographer
+    description: Auto-inferred field nodes.metadata.source
+  nodes.metadata.node_type:
+    type: string
+    required: true
+    enum:
+    - data
+    description: Auto-inferred field nodes.metadata.node_type
+  edges.source:
+    type: string
+    required: true
+    enum:
+    - variable::rules_path
+    - variable::profile_path
+    - variable::input_path
+    description: Auto-inferred field edges.source
+  edges.target:
+    type: string
+    required: true
+    enum:
+    - variable::output_path
+    - variable::f"extracted/{profile.document_id}.jsonl"
+    - variable::file_path
+    - variable::profile_path
+    - variable::self.ledger_path
+    description: Auto-inferred field edges.target
+  edges.relationship:
+    type: string
+    required: true
+    enum:
+    - PRODUCES
+    description: Auto-inferred field edges.relationship
+  edges.confidence:
+    type: number
+    required: true
+    minimum: 0.0
+    maximum: 1.0
+    description: Must be a probability fraction (0.0 to 1.0)
+  edges.metadata.file_path:
+    type: string
+    required: true
+    enum:
+    - scripts\generate_profiles.py
+    - tests\verify_extraction.py
+    - src\server.py
+    - src\agents\indexer.py
+    description: Auto-inferred field edges.metadata.file_path
+  edges.metadata.edge_type:
+    type: string
+    required: true
+    enum:
+    - python
+    description: Auto-inferred field edges.metadata.edge_type
+quality:
+  type: SodaChecks
+  specification:
+    checks for week4-lineage-snapshots:
+    - '- row_count >= 42'
+    - '- missing_count(snapshot_id) = 0'
+    - '- missing_count(codebase_root) = 0'
+    - '- missing_count(git_commit) = 0'
+    - '- missing_count(captured_at) = 0'
+    - '- missing_count(nodes.node_id) = 0'
+    - '- missing_count(nodes.type) = 0'
+    - '- missing_count(nodes.label) = 0'
+    - '- missing_count(nodes.metadata.source) = 0'
+    - '- missing_count(nodes.metadata.node_type) = 0'
+    - '- missing_count(edges.source) = 0'
+    - '- missing_count(edges.target) = 0'
+    - '- missing_count(edges.relationship) = 0'
+    - '- missing_count(edges.confidence) = 0'
+    - '- min(edges.confidence) >= 0.0'
+    - '- max(edges.confidence) <= 1.0'
+    - '- missing_count(edges.metadata.file_path) = 0'
+    - '- missing_count(edges.metadata.edge_type) = 0'
+lineage:
+  upstream: []
+  downstream_nodes_from_lineage: []
+  registry_subscribers: []
+  note: Blast radius uses registry_subscribers as primary source. downstream_nodes_from_lineage
+    is enrichment only.

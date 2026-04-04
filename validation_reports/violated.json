@@ -1,0 +1,25 @@
+{
+  "report_id": "bcecfc9b-829f-4436-8bc0-ab0acd10d412",
+  "contract_id": "week3-document-refinery-extractions",
+  "snapshot_id": "b2e538eb409613ae32e9252abf7f0dd9d6621a5925b24b259f92d4d0aedb61cd",
+  "run_timestamp": "2026-04-04T17:44:06.297359Z",
+  "total_checks": 26,
+  "passed": 25,
+  "failed": 1,
+  "warned": 0,
+  "errored": 0,
+  "results": [
+    {
+      "check_id": "week3-document-refinery-extractions.max(extracted_facts.confidence) <= 1.0",
+      "column_name": "extracted_facts.confidence",
+      "check_type": "range",
+      "status": "FAIL",
+      "actual_value": "387 values out of range",
+      "expected": "valid",
+      "severity": "HIGH",
+      "records_failing": 387,
+      "sample_failing": [],
+      "message": "Violation of contract clause: max(extracted_facts.confidence) <= 1.0"
+    }
+  ]
+}

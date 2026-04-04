@@ -1,0 +1,95 @@
+version: 2
+models:
+- name: week4-lineage-snapshots
+  description: Auto-generated dbt model for week4-lineage-snapshots
+  columns:
+  - name: snapshot_id
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - 51c2dba3-1034-4203-a9b6-cbc178eb37ac
+  - name: codebase_root
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - g:/projects/document-intelligence-refinery
+  - name: git_commit
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - unknown
+  - name: captured_at
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - '2026-04-04T20:57:50.063439+00:00'
+  - name: nodes.node_id
+    tests:
+    - not_null
+  - name: nodes.type
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - FILE
+  - name: nodes.label
+    tests:
+    - not_null
+  - name: nodes.metadata.source
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - brownfield-cartographer
+  - name: nodes.metadata.node_type
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - data
+  - name: edges.source
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - variable::rules_path
+        - variable::profile_path
+        - variable::input_path
+  - name: edges.target
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - variable::output_path
+        - variable::f"extracted/{profile.document_id}.jsonl"
+        - variable::file_path
+        - variable::profile_path
+        - variable::self.ledger_path
+  - name: edges.relationship
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - PRODUCES
+  - name: edges.confidence
+    tests:
+    - not_null
+  - name: edges.metadata.file_path
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - scripts\generate_profiles.py
+        - tests\verify_extraction.py
+        - src\server.py
+        - src\agents\indexer.py
+  - name: edges.metadata.edge_type
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - python

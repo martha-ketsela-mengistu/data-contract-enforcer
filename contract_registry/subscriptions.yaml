@@ -1,0 +1,74 @@
+subscriptions:
+  - contract_id: week3-document-refinery-extractions
+    subscriber_id: week4-cartographer
+    fields_consumed:
+      - doc_id
+      - extracted_facts
+      - extraction_model
+    breaking_fields:
+      - field: extracted_facts.confidence
+        reason: used for node ranking in lineage graph; scale change (0.0-1.0 vs 0-100)
+          breaks edge weight ordering and causes overflow in attribution math
+      - field: doc_id
+        reason: primary key used as node identity in lineage graph; rename or type
+          change breaks all cross-week joins
+      - field: extracted_facts.fact_id
+        reason: used as edge source identifier; must remain unique string
+    validation_mode: AUDIT
+    registered_at: '2026-04-04T00:00:00Z'
+    contact: martha@project.local
+
+  - contract_id: week4-cartographer-lineage
+    subscriber_id: week6-enforcer
+    fields_consumed:
+      - node_id
+      - edges
+      - snapshot_timestamp
+    breaking_fields:
+      - field: node_id
+        reason: used as foreign key in blast radius traversal; rename breaks
+          ViolationAttributor graph walk
+      - field: edges
+        reason: BFS traversal depends on relationship enum values (PRODUCES, WRITES,
+          CONSUMES); adding or removing values changes traversal paths
+      - field: snapshot_timestamp
+        reason: used to select the latest snapshot; format change breaks sort order
+    validation_mode: AUDIT
+    registered_at: '2026-04-04T00:00:00Z'
+    contact: martha@project.local
+
+  - contract_id: week5-event-records
+    subscriber_id: week6-enforcer
+    fields_consumed:
+      - event_id
+      - event_type
+      - payload
+    breaking_fields:
+      - field: event_type
+        reason: enum used for event routing; unknown values break downstream handler
+          dispatch and cause silent data loss
+      - field: payload.duration_ms
+        reason: used in SLA computation; type change from number to string breaks
+          aggregation and range checks
+      - field: event_id
+        reason: primary key for deduplication; must remain unique UUID string
+    validation_mode: AUDIT
+    registered_at: '2026-04-04T00:00:00Z'
+    contact: martha@project.local
+
+  - contract_id: langsmith-traces
+    subscriber_id: week6-enforcer
+    fields_consumed:
+      - run_id
+      - outputs
+      - total_tokens
+    breaking_fields:
+      - field: outputs
+        reason: parsed by AI extensions for LLM output violation rate; schema change
+          breaks the output parser
+      - field: total_tokens
+        reason: used in token consistency check (total_tokens == prompt_tokens +
+          completion_tokens); missing or renamed field produces incorrect AI risk scores
+    validation_mode: AUDIT
+    registered_at: '2026-04-04T00:00:00Z'
+    contact: martha@project.local

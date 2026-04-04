@@ -3,9 +3,18 @@ import json
 import os
 import io
 import decimal
+import shutil
 import yaml
 import logging
 import pandas as pd
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+from datetime import datetime, timezone
+from pathlib import Path
 from ydata_profiling import ProfileReport
 from typing import Dict, List, Any
 
@@ -115,55 +124,90 @@ def map_pd_type_to_bitol(pd_type: str) -> str:
         return "array"
     return "string"
 
-def load_lineage_graph(lineage_path="outputs/week4/lineage_snapshots.json"):
-    # First check migrated path if primary doesn't exist
-    if not os.path.exists(lineage_path):
-        migrated_path = "outputs/migrate/data/week4/lineage_snapshots.json"
-        if os.path.exists(migrated_path):
-            lineage_path = migrated_path
-            
-    if not os.path.exists(lineage_path):
-        return {}
-    
-    with open(lineage_path, 'r', encoding='utf-8') as f:
+def inject_lineage_context(contract: dict, contract_id: str,
+                           lineage_path: str = None, registry_path: str = None) -> dict:
+    """Enriches contract lineage using registry (primary) and lineage graph (enrichment)."""
+    downstream_from_lineage = []
+    if lineage_path and os.path.exists(lineage_path):
         try:
-            lineage = json.load(f)
-            return lineage
-        except Exception:
-            return {}
-            
-def infer_downstream_consumers(source_name: str, lineage: dict) -> list:
-    edges = lineage.get("edges", []) + lineage.get("links", [])
-    downstream = []
-    for edge in edges:
-        src = edge.get("source", "")
-        # If the source node name somehow contains our source component name
-        if source_name in src:
-            downstream.append(edge.get("target", "unknown"))
-    
-    if not downstream:
-        # Fallback if specific links aren't found
-        downstream = ["week4-cartographer"] if "week3" in source_name else []
-        
-    res = []
-    for d in list(set(downstream)):
-        res.append({
-            "id": d,
-            "description": f"Consumes data from {source_name}",
-            "fields_consumed": ["*"],
-            "breaking_if_changed": ["*"]
-        })
-    return res
+            with open(lineage_path, 'r', encoding='utf-8') as f:
+                content = f.read().strip()
+            # Support both single JSON object and JSONL
+            if content.startswith('[') or content.startswith('{'):
+                try:
+                    snapshot = json.loads(content)
+                    if isinstance(snapshot, list):
+                        snapshot = snapshot[-1]
+                except json.JSONDecodeError:
+                    lines = [l for l in content.splitlines() if l.strip()]
+                    snapshot = json.loads(lines[-1])
+            else:
+                lines = [l for l in content.splitlines() if l.strip()]
+                snapshot = json.loads(lines[-1])
 
-def generate_contract(source_path: str, output_dir: str):
+            prefix = contract_id.split('-')[0]
+            producer_nodes = [
+                n.get('node_id', n.get('id', ''))
+                for n in snapshot.get('nodes', [])
+                if prefix in n.get('node_id', n.get('id', ''))
+            ]
+            for edge in snapshot.get('edges', []) + snapshot.get('links', []):
+                src = edge.get('source', '')
+                rel = edge.get('relationship', edge.get('type', ''))
+                if src in producer_nodes and rel in ('PRODUCES', 'WRITES', 'CONSUMES'):
+                    downstream_from_lineage.append({
+                        'node_id': edge.get('target', 'unknown'),
+                        'relationship': rel
+                    })
+        except Exception as e:
+            logger.warning(f"Could not parse lineage graph: {e}")
+
+    registry_subscribers = []
+    if registry_path and os.path.exists(registry_path):
+        try:
+            with open(registry_path, 'r', encoding='utf-8') as f:
+                registry = yaml.safe_load(f)
+            registry_subscribers = [
+                s['subscriber_id']
+                for s in registry.get('subscriptions', [])
+                if s.get('contract_id') == contract_id
+            ]
+        except Exception as e:
+            logger.warning(f"Could not parse registry: {e}")
+
+    contract['lineage'] = {
+        'upstream': [],
+        'downstream_nodes_from_lineage': downstream_from_lineage,
+        'registry_subscribers': registry_subscribers,
+        'note': ('Blast radius uses registry_subscribers as primary source. '
+                 'downstream_nodes_from_lineage is enrichment only.')
+    }
+    return contract
+
+
+def write_snapshot(contract_path: str, contract_id: str):
+    """Write a timestamped schema snapshot for SchemaEvolutionAnalyzer."""
+    snap_dir = Path('schema_snapshots') / contract_id
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
+    dest = snap_dir / f'{ts}.yaml'
+    shutil.copy(contract_path, dest)
+    logger.info(f"Snapshot written: {dest}")
+    return str(dest)
+
+def generate_contract(source_path: str, output_dir: str,
+                      contract_id: str = None,
+                      lineage_path: str = None,
+                      registry_path: str = None):
     if not os.path.exists(output_dir):
         os.makedirs(output_dir, exist_ok=True)
-        
+
     basename = os.path.basename(source_path).replace('.jsonl', '').replace('.json', '')
     parent_dir = os.path.basename(os.path.dirname(source_path))
-    
-    contract_id = f"{parent_dir}-{basename}"
-    contract_name = f"{parent_dir}_{basename}"
+
+    if not contract_id:
+        contract_id = f"{parent_dir}-{basename}"
+    contract_name = contract_id.replace('-', '_')
     
     logger.info(f"Loading data from {source_path}...")
     df = load_jsonl_to_df(source_path)
@@ -259,9 +303,6 @@ def generate_contract(source_path: str, output_dir: str):
             
         dbt_columns.append(dbt_col)
         
-    lineage = load_lineage_graph()
-    consumers = infer_downstream_consumers(contract_id, lineage)
-    
     contract = {
         "kind": "DataContract",
         "apiVersion": "v3.0.0",
@@ -285,18 +326,23 @@ def generate_contract(source_path: str, output_dir: str):
                 f"checks for {contract_id}": soda_checks
             }
         },
-        "lineage": {
-            "upstream": [],
-            "downstream": consumers
-        }
+        "lineage": {}
     }
-    
+
+    # Inject lineage context from registry (primary) + lineage graph (enrichment)
+    contract = inject_lineage_context(contract, contract_id, lineage_path, registry_path)
+
+    date_suffix = datetime.now(timezone.utc).strftime('%Y%m%d')
+
     # 1. Output Bitol YAML
-    bitol_path = os.path.join(output_dir, f"{contract_name}.yaml")
+    bitol_path = os.path.join(output_dir, f"{contract_name}_{date_suffix}.yaml")
     with open(bitol_path, 'w') as f:
         yaml.dump(contract, f, sort_keys=False, default_flow_style=False)
-        
-    # 2. Output dbt YAML
+
+    # 2. Write timestamped schema snapshot for SchemaEvolutionAnalyzer
+    write_snapshot(bitol_path, contract_id)
+
+    # 3. Output dbt YAML
     dbt_schema = {
         "version": 2,
         "models": [
@@ -307,10 +353,10 @@ def generate_contract(source_path: str, output_dir: str):
             }
         ]
     }
-    dbt_path = os.path.join(output_dir, f"{contract_name}_dbt.yml")
+    dbt_path = os.path.join(output_dir, f"{contract_name}_{date_suffix}_dbt.yml")
     with open(dbt_path, 'w') as f:
         yaml.dump(dbt_schema, f, sort_keys=False, default_flow_style=False)
-        
+
     logger.info(f"Generated Bitol contract at {bitol_path}")
     logger.info(f"Generated dbt schema at {dbt_path}")
 
@@ -318,6 +364,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate Baseline Data Contracts")
     parser.add_argument("--source", type=str, required=True, help="Input JSONL file")
     parser.add_argument("--output", type=str, required=True, help="Output directory for contracts")
+    parser.add_argument("--contract-id", type=str, default=None,
+                        help="Override auto-generated contract ID")
+    parser.add_argument("--lineage", type=str, default=None,
+                        help="Path to lineage_snapshots.json for lineage enrichment")
+    parser.add_argument("--registry", type=str, default=None,
+                        help="Path to subscriptions.yaml for registry-first blast radius")
     args = parser.parse_args()
-    
-    generate_contract(args.source, args.output)
+
+    generate_contract(
+        args.source,
+        args.output,
+        contract_id=args.contract_id,
+        lineage_path=args.lineage,
+        registry_path=args.registry,
+    )

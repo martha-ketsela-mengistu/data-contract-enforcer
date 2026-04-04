@@ -102,14 +102,18 @@ schema:
 ```
 
 ### Question 3: Blame Chain Traversal Logic
-**Scenario:** The Data Contract Enforcer detects a contract violation in a schema field. It uses the Cartographer's lineage graph to produce a blame chain tracing back to the developer's exact commit.
+**Scenario:** The Data Contract Enforcer detects a contract violation in a schema field. It attributes the violation using a **registry-first** model: the ContractRegistry is the primary source for blast radius, and the lineage graph provides enrichment only.
+
+**Architectural Correction (revised manual):** The original design traversed the lineage graph first to determine blast radius. The correct model reverses this priority. The lineage graph only covers systems you built — it cannot represent external subscribers. The ContractRegistry (`contract_registry/subscriptions.yaml`) is the authoritative source because subscribers explicitly declared their dependency there.
 
 **Procedure:**
-1. **Violation Detection & Entry Point:** The ValidationRunner flags a specific schema column (e.g., `extracted_facts.confidence`) as `FAIL`. The Enforcer cross-references this dataset to its generative node in the lineage graph (e.g., `file::src/week3/extractor.py`).
-2. **Breadth-First Graph Traversal (BFS):** The ViolationAttributor initiates a backward BFS along the lineage graph's edges. It navigates `PRODUCES`, `WRITES`, and `CONSUMES` relationships in reverse (from target node back to source node) to systematically map all upstream dependencies. The traversal halts when it reaches foundational source files or external system boundaries.
-3. **Git Integration:** For each upstream file node identified by the BFS, the Enforcer executes system-level git commands. It runs `git log --follow --since="14 days ago"` to find recent modifications and `git blame -L` to inspect the specific lines responsible for schema construction.
-4. **Calculated Attribution:** The system aggregates the commits and computes a confidence score for each using the temporal decay formula: `1.0 - (days_since_commit * 0.1) - (hops * 0.2)`, where `hops` equals the traversal depth from the failing data point.
-5. **Report Generation:** The top candidates (ranked by score) formulate the `blame_chain` object included in the violation log, directly holding developers accountable for breaking downstream systems.
+1. **Violation Detection:** The ValidationRunner flags a specific schema column (e.g., `extracted_facts.confidence`) as `FAIL` and writes a validation report.
+2. **Step 1 — Registry blast radius query (PRIMARY):** The ViolationAttributor queries `contract_registry/subscriptions.yaml` for all subscriptions matching the violated `contract_id`. For each subscription, it checks whether the failing field matches any `breaking_fields` entry. The matched subscribers form the direct blast radius. `blast_radius.source` is always set to `"registry"`.
+3. **Step 2 — Lineage transitive depth (ENRICHMENT ONLY):** The attributor runs a forward BFS from the producer node along `PRODUCES`, `WRITES`, and `CONSUMES` edges in the lineage graph (max depth 2). This computes how many hops downstream the contamination travels within systems visible in the graph. This enriches the registry result — it does not replace it.
+4. **Step 3 — Git blame for cause attribution:** For each upstream file node, the Enforcer runs `git log --follow --since="14 days ago" --format=%H|%ae|%ai|%s -- <file>` to surface recent commits. Each commit is scored using temporal decay: `score = max(0.0, 1.0 - (days_delta * 0.1) - (lineage_distance * 0.2))`.
+5. **Step 4 — Write violation log:** The violation entry is written to `violation_log/violations.jsonl` with: `blast_radius.source = "registry"`, `blast_radius.direct_subscribers` from Step 2, `blast_radius.transitive_nodes` from Step 3 (lineage enrichment), and `blame_chain` from Step 4.
+
+**Why this matters across trust tiers:** At Tier 1 (this project), both registry and lineage graph are available. At Tier 2 (multi-team company), the registry is the only source that spans team boundaries — lineage is limited to your own systems. At Tier 3 (cross-company), the registry subscriber count is all you have. The ViolationAttributor code is identical across all three tiers; only the registry data changes.
 
 ### Question 4: Data Contract for LangSmith Trace Records
 Below is a Bitol-compatible YAML data contract defining the rules for `outputs/traces/runs.jsonl`. It includes a structural check on the `id`, a statistical check on `total_cost`, and an AI-specific evaluation of token distributions and schema violation ratios.

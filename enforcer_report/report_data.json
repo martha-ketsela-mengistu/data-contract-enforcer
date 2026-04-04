@@ -1,0 +1,26 @@
+{
+  "report_date": "2026-04-04",
+  "generated_at": "2026-04-04T22:02:46.374354+00:00",
+  "period": "2026-03-28 to 2026-04-04",
+  "data_health_score": 60,
+  "health_narrative": "Score 60/100. 0 critical issue(s) require immediate action.",
+  "top_violations": [
+    "The 'extracted_facts.confidence' field failed its range check. Expected valid, found 387 values out of range. Downstream subscribers affected: week4-cartographer. Records failing: 387."
+  ],
+  "violations_by_severity": {
+    "CRITICAL": 0,
+    "HIGH": 4,
+    "MEDIUM": 0,
+    "LOW": 0
+  },
+  "ai_risk": {
+    "embedding_drift": 0.0,
+    "output_violation_rate": 0.0,
+    "status": "PASS"
+  },
+  "recommendations": [
+    "Update extracted_facts.confidence in its producer to output values within the contracted range.",
+    "Add contracts/runner.py as a required CI step before deployment.",
+    "Schedule monthly baseline refresh for statistical drift thresholds."
+  ]
+}

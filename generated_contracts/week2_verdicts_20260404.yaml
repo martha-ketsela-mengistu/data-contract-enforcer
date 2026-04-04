@@ -1,0 +1,242 @@
+kind: DataContract
+apiVersion: v3.0.0
+id: week2-verdicts
+info:
+  title: Auto-generated contract for week2-verdicts
+  version: 1.0.0
+  owner: generated-by-enforcer
+servers:
+  local:
+    type: local
+    path: outputs/week2/verdicts.jsonl
+    format: jsonl
+schema:
+  verdict_id:
+    type: string
+    required: true
+    description: Auto-inferred field verdict_id
+  target_ref:
+    type: string
+    required: true
+    enum:
+    - https://github.com/martha-ketsela-mengistu/automation-auditor
+    description: Auto-inferred field target_ref
+  rubric_id:
+    type: string
+    required: true
+    enum:
+    - 27071beb0d0838843b4501b6d6d9083a43c7d023551ca60b730b870c1223bbd6
+    description: Auto-inferred field rubric_id
+  rubric_version:
+    type: string
+    required: true
+    enum:
+    - 1.0.0
+    description: Auto-inferred field rubric_version
+  overall_verdict:
+    type: string
+    required: true
+    enum:
+    - FAIL
+    - WARN
+    - PASS
+    description: Auto-inferred field overall_verdict
+  overall_score:
+    type: number
+    required: true
+    minimum: 1.9
+    maximum: 4.2
+    description: Auto-inferred field overall_score
+  confidence:
+    type: number
+    required: true
+    minimum: 0.0
+    maximum: 1.0
+    description: Must be a probability fraction (0.0 to 1.0)
+  evaluated_at:
+    type: string
+    required: true
+    description: Auto-inferred field evaluated_at
+  scores.Git Forensic Analysis.score:
+    type: number
+    required: true
+    minimum: 1.0
+    maximum: 5.0
+    description: Auto-inferred field scores.Git Forensic Analysis.score
+  scores.Git Forensic Analysis.evidence:
+    type: string
+    required: false
+    description: Auto-inferred field scores.Git Forensic Analysis.evidence
+  scores.Git Forensic Analysis.notes:
+    type: string
+    required: true
+    description: Auto-inferred field scores.Git Forensic Analysis.notes
+  scores.State Management Rigor.score:
+    type: number
+    required: true
+    minimum: 2.0
+    maximum: 5.0
+    description: Auto-inferred field scores.State Management Rigor.score
+  scores.State Management Rigor.evidence:
+    type: string
+    required: false
+    enum:
+    - src/state.py
+    description: Auto-inferred field scores.State Management Rigor.evidence
+  scores.State Management Rigor.notes:
+    type: string
+    required: true
+    description: Auto-inferred field scores.State Management Rigor.notes
+  scores.Graph Orchestration Architecture.score:
+    type: number
+    required: true
+    minimum: 2.0
+    maximum: 5.0
+    description: Auto-inferred field scores.Graph Orchestration Architecture.score
+  scores.Graph Orchestration Architecture.evidence:
+    type: string
+    required: false
+    description: Auto-inferred field scores.Graph Orchestration Architecture.evidence
+  scores.Graph Orchestration Architecture.notes:
+    type: string
+    required: true
+    description: Auto-inferred field scores.Graph Orchestration Architecture.notes
+  scores.Safe Tool Engineering.score:
+    type: number
+    required: true
+    minimum: 1.0
+    maximum: 5.0
+    description: Auto-inferred field scores.Safe Tool Engineering.score
+  scores.Safe Tool Engineering.evidence:
+    type: string
+    required: false
+    description: Auto-inferred field scores.Safe Tool Engineering.evidence
+  scores.Safe Tool Engineering.notes:
+    type: string
+    required: true
+    description: Auto-inferred field scores.Safe Tool Engineering.notes
+  scores.Structured Output Enforcement.score:
+    type: number
+    required: true
+    minimum: 1.0
+    maximum: 5.0
+    description: Auto-inferred field scores.Structured Output Enforcement.score
+  scores.Structured Output Enforcement.evidence:
+    type: string
+    required: false
+    description: Auto-inferred field scores.Structured Output Enforcement.evidence
+  scores.Structured Output Enforcement.notes:
+    type: string
+    required: true
+    description: Auto-inferred field scores.Structured Output Enforcement.notes
+  scores.Judicial Nuance and Dialectics.score:
+    type: number
+    required: true
+    minimum: 1.0
+    maximum: 5.0
+    description: Auto-inferred field scores.Judicial Nuance and Dialectics.score
+  scores.Judicial Nuance and Dialectics.evidence:
+    type: string
+    required: false
+    description: Auto-inferred field scores.Judicial Nuance and Dialectics.evidence
+  scores.Judicial Nuance and Dialectics.notes:
+    type: string
+    required: true
+    description: Auto-inferred field scores.Judicial Nuance and Dialectics.notes
+  scores.Chief Justice Synthesis Engine.score:
+    type: number
+    required: true
+    minimum: 1.0
+    maximum: 5.0
+    description: Auto-inferred field scores.Chief Justice Synthesis Engine.score
+  scores.Chief Justice Synthesis Engine.evidence:
+    type: string
+    required: false
+    description: Auto-inferred field scores.Chief Justice Synthesis Engine.evidence
+  scores.Chief Justice Synthesis Engine.notes:
+    type: string
+    required: true
+    description: Auto-inferred field scores.Chief Justice Synthesis Engine.notes
+  scores.Theoretical Depth (Documentation).score:
+    type: number
+    required: true
+    minimum: 1.0
+    maximum: 2.0
+    description: Auto-inferred field scores.Theoretical Depth (Documentation).score
+  scores.Theoretical Depth (Documentation).evidence:
+    type: string
+    required: false
+    description: Auto-inferred field scores.Theoretical Depth (Documentation).evidence
+  scores.Theoretical Depth (Documentation).notes:
+    type: string
+    required: true
+    description: Auto-inferred field scores.Theoretical Depth (Documentation).notes
+  scores.Report Accuracy (Cross-Reference).score:
+    type: number
+    required: true
+    minimum: 1.0
+    maximum: 4.0
+    description: Auto-inferred field scores.Report Accuracy (Cross-Reference).score
+  scores.Report Accuracy (Cross-Reference).evidence:
+    type: string
+    required: false
+    description: Auto-inferred field scores.Report Accuracy (Cross-Reference).evidence
+  scores.Report Accuracy (Cross-Reference).notes:
+    type: string
+    required: true
+    description: Auto-inferred field scores.Report Accuracy (Cross-Reference).notes
+  scores.Architectural Diagram Analysis.score:
+    type: number
+    required: true
+    minimum: 1.0
+    maximum: 1.0
+    description: Auto-inferred field scores.Architectural Diagram Analysis.score
+  scores.Architectural Diagram Analysis.evidence:
+    type: string
+    required: false
+    description: Auto-inferred field scores.Architectural Diagram Analysis.evidence
+  scores.Architectural Diagram Analysis.notes:
+    type: string
+    required: true
+    description: Auto-inferred field scores.Architectural Diagram Analysis.notes
+quality:
+  type: SodaChecks
+  specification:
+    checks for week2-verdicts:
+    - '- row_count >= 4181628'
+    - '- missing_count(verdict_id) = 0'
+    - '- missing_count(target_ref) = 0'
+    - '- missing_count(rubric_id) = 0'
+    - '- missing_count(rubric_version) = 0'
+    - '- missing_count(overall_verdict) = 0'
+    - '- missing_count(overall_score) = 0'
+    - '- missing_count(confidence) = 0'
+    - '- min(confidence) >= 0.0'
+    - '- max(confidence) <= 1.0'
+    - '- missing_count(evaluated_at) = 0'
+    - '- missing_count(scores.Git Forensic Analysis.score) = 0'
+    - '- missing_count(scores.Git Forensic Analysis.notes) = 0'
+    - '- missing_count(scores.State Management Rigor.score) = 0'
+    - '- missing_count(scores.State Management Rigor.notes) = 0'
+    - '- missing_count(scores.Graph Orchestration Architecture.score) = 0'
+    - '- missing_count(scores.Graph Orchestration Architecture.notes) = 0'
+    - '- missing_count(scores.Safe Tool Engineering.score) = 0'
+    - '- missing_count(scores.Safe Tool Engineering.notes) = 0'
+    - '- missing_count(scores.Structured Output Enforcement.score) = 0'
+    - '- missing_count(scores.Structured Output Enforcement.notes) = 0'
+    - '- missing_count(scores.Judicial Nuance and Dialectics.score) = 0'
+    - '- missing_count(scores.Judicial Nuance and Dialectics.notes) = 0'
+    - '- missing_count(scores.Chief Justice Synthesis Engine.score) = 0'
+    - '- missing_count(scores.Chief Justice Synthesis Engine.notes) = 0'
+    - '- missing_count(scores.Theoretical Depth (Documentation).score) = 0'
+    - '- missing_count(scores.Theoretical Depth (Documentation).notes) = 0'
+    - '- missing_count(scores.Report Accuracy (Cross-Reference).score) = 0'
+    - '- missing_count(scores.Report Accuracy (Cross-Reference).notes) = 0'
+    - '- missing_count(scores.Architectural Diagram Analysis.score) = 0'
+    - '- missing_count(scores.Architectural Diagram Analysis.notes) = 0'
+lineage:
+  upstream: []
+  downstream_nodes_from_lineage: []
+  registry_subscribers: []
+  note: Blast radius uses registry_subscribers as primary source. downstream_nodes_from_lineage
+    is enrichment only.

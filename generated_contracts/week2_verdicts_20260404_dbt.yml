@@ -1,0 +1,126 @@
+version: 2
+models:
+- name: week2-verdicts
+  description: Auto-generated dbt model for week2-verdicts
+  columns:
+  - name: verdict_id
+    tests:
+    - not_null
+  - name: target_ref
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - https://github.com/martha-ketsela-mengistu/automation-auditor
+  - name: rubric_id
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - 27071beb0d0838843b4501b6d6d9083a43c7d023551ca60b730b870c1223bbd6
+  - name: rubric_version
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - 1.0.0
+  - name: overall_verdict
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - FAIL
+        - WARN
+        - PASS
+  - name: overall_score
+    tests:
+    - not_null
+  - name: confidence
+    tests:
+    - not_null
+  - name: evaluated_at
+    tests:
+    - not_null
+  - name: scores.Git Forensic Analysis.score
+    tests:
+    - not_null
+  - name: scores.Git Forensic Analysis.evidence
+    tests: []
+  - name: scores.Git Forensic Analysis.notes
+    tests:
+    - not_null
+  - name: scores.State Management Rigor.score
+    tests:
+    - not_null
+  - name: scores.State Management Rigor.evidence
+    tests:
+    - accepted_values:
+        values:
+        - src/state.py
+  - name: scores.State Management Rigor.notes
+    tests:
+    - not_null
+  - name: scores.Graph Orchestration Architecture.score
+    tests:
+    - not_null
+  - name: scores.Graph Orchestration Architecture.evidence
+    tests: []
+  - name: scores.Graph Orchestration Architecture.notes
+    tests:
+    - not_null
+  - name: scores.Safe Tool Engineering.score
+    tests:
+    - not_null
+  - name: scores.Safe Tool Engineering.evidence
+    tests: []
+  - name: scores.Safe Tool Engineering.notes
+    tests:
+    - not_null
+  - name: scores.Structured Output Enforcement.score
+    tests:
+    - not_null
+  - name: scores.Structured Output Enforcement.evidence
+    tests: []
+  - name: scores.Structured Output Enforcement.notes
+    tests:
+    - not_null
+  - name: scores.Judicial Nuance and Dialectics.score
+    tests:
+    - not_null
+  - name: scores.Judicial Nuance and Dialectics.evidence
+    tests: []
+  - name: scores.Judicial Nuance and Dialectics.notes
+    tests:
+    - not_null
+  - name: scores.Chief Justice Synthesis Engine.score
+    tests:
+    - not_null
+  - name: scores.Chief Justice Synthesis Engine.evidence
+    tests: []
+  - name: scores.Chief Justice Synthesis Engine.notes
+    tests:
+    - not_null
+  - name: scores.Theoretical Depth (Documentation).score
+    tests:
+    - not_null
+  - name: scores.Theoretical Depth (Documentation).evidence
+    tests: []
+  - name: scores.Theoretical Depth (Documentation).notes
+    tests:
+    - not_null
+  - name: scores.Report Accuracy (Cross-Reference).score
+    tests:
+    - not_null
+  - name: scores.Report Accuracy (Cross-Reference).evidence
+    tests: []
+  - name: scores.Report Accuracy (Cross-Reference).notes
+    tests:
+    - not_null
+  - name: scores.Architectural Diagram Analysis.score
+    tests:
+    - not_null
+  - name: scores.Architectural Diagram Analysis.evidence
+    tests: []
+  - name: scores.Architectural Diagram Analysis.notes
+    tests:
+    - not_null

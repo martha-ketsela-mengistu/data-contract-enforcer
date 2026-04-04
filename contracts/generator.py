@@ -7,6 +7,12 @@ import shutil
 import yaml
 import logging
 import pandas as pd
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 from datetime import datetime, timezone
 from pathlib import Path
 from ydata_profiling import ProfileReport
@@ -326,8 +332,10 @@ def generate_contract(source_path: str, output_dir: str,
     # Inject lineage context from registry (primary) + lineage graph (enrichment)
     contract = inject_lineage_context(contract, contract_id, lineage_path, registry_path)
 
+    date_suffix = datetime.now(timezone.utc).strftime('%Y%m%d')
+
     # 1. Output Bitol YAML
-    bitol_path = os.path.join(output_dir, f"{contract_name}.yaml")
+    bitol_path = os.path.join(output_dir, f"{contract_name}_{date_suffix}.yaml")
     with open(bitol_path, 'w') as f:
         yaml.dump(contract, f, sort_keys=False, default_flow_style=False)
 
@@ -345,7 +353,7 @@ def generate_contract(source_path: str, output_dir: str,
             }
         ]
     }
-    dbt_path = os.path.join(output_dir, f"{contract_name}_dbt.yml")
+    dbt_path = os.path.join(output_dir, f"{contract_name}_{date_suffix}_dbt.yml")
     with open(dbt_path, 'w') as f:
         yaml.dump(dbt_schema, f, sort_keys=False, default_flow_style=False)
 

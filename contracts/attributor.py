@@ -110,21 +110,57 @@ def _load_latest_snapshot(lineage_path: str) -> Optional[Dict]:
         return None
 
 
+def _match_subscriber_nodes(subscriber_ids: List[str], snapshot: Dict) -> List[str]:
+    """
+    Find lineage node IDs that correspond to any of the given subscriber IDs.
+
+    Matching strategy (in order):
+      1. Exact match on node_id
+      2. Any token from subscriber_id (split on '-') appears in node_id
+      3. node_id contains the subscriber_id as a substring
+
+    Returns deduplicated list of matched node IDs.
+    """
+    all_node_ids = [
+        n.get("node_id", n.get("id", ""))
+        for n in snapshot.get("nodes", [])
+    ]
+    matched = []
+    for sub_id in subscriber_ids:
+        tokens = set(sub_id.lower().split("-"))
+        for node_id in all_node_ids:
+            node_lower = node_id.lower()
+            if (
+                node_id == sub_id
+                or sub_id in node_lower
+                or any(t in node_lower for t in tokens if len(t) > 3)
+            ):
+                if node_id not in matched:
+                    matched.append(node_id)
+    logger.info(f"Subscriber-to-lineage node matches: {subscriber_ids} → {matched}")
+    return matched
+
+
 def compute_transitive_depth(
-    producer_node_id: str,
+    subscriber_ids: List[str],
     lineage_path: str,
     max_depth: int = 2,
 ) -> Dict[str, Any]:
     """
-    Forward BFS from producer_node_id along PRODUCES / WRITES / CONSUMES
+    Forward BFS from registry subscriber nodes along PRODUCES / WRITES / CONSUMES
     edges in the lineage graph.
 
+    Seeds are the registry subscribers (not the producer), so the result shows
+    what is downstream of each subscriber — the true transitive blast radius.
+
     Returns:
-      {direct: [node_id, ...], transitive: [node_id, ...], max_depth: int}
+      {seeds: [...], direct: [node_id, ...], transitive: [node_id, ...], max_depth: int}
     """
     snapshot = _load_latest_snapshot(lineage_path)
     if not snapshot:
-        return {"direct": [], "transitive": [], "max_depth": max_depth}
+        return {"seeds": subscriber_ids, "direct": [], "transitive": [], "max_depth": max_depth}
+
+    seed_nodes = _match_subscriber_nodes(subscriber_ids, snapshot)
 
     edges = snapshot.get("edges", []) + snapshot.get("links", [])
     TRAVERSAL_RELS = {"PRODUCES", "WRITES", "CONSUMES", "IMPORTS"}
@@ -140,8 +176,8 @@ def compute_transitive_depth(
 
     direct: List[str] = []
     transitive: List[str] = []
-    visited = {producer_node_id}
-    queue: deque = deque([(producer_node_id, 0)])
+    visited: set = set(seed_nodes)
+    queue: deque = deque([(n, 0) for n in seed_nodes])
 
     while queue:
         node, depth = queue.popleft()
@@ -156,10 +192,10 @@ def compute_transitive_depth(
                     queue.append((neighbour, depth + 1))
 
     logger.info(
-        f"Lineage enrichment from {producer_node_id}: "
-        f"direct={direct}, transitive={transitive}"
+        f"Lineage enrichment from subscribers {subscriber_ids} "
+        f"(seeds={seed_nodes}): direct={direct}, transitive={transitive}"
     )
-    return {"direct": direct, "transitive": transitive, "max_depth": max_depth}
+    return {"seeds": seed_nodes, "direct": direct, "transitive": transitive, "max_depth": max_depth}
 
 
 # ---------------------------------------------------------------------------
@@ -294,6 +330,7 @@ def attribute_violations(
     out_path: str,
     repo_root: str = ".",
     git_days: int = 14,
+    blame_file: Optional[str] = None,
 ):
     """
     Load a validation report and run the four-step attribution pipeline
@@ -320,15 +357,16 @@ def attribute_violations(
         print(f"  Step 1 — Registry subscribers affected: {[s['subscriber_id'] for s in registry_blast]}")
 
         # Step 2 — Lineage transitive depth (ENRICHMENT)
-        # Use contract_id prefix as producer node id
-        producer_node = contract_id.split("-")[0]
-        lineage_enrichment = compute_transitive_depth(producer_node, lineage_path)
+        # Seed BFS from registry subscribers, not the producer contract prefix
+        subscriber_ids = [s["subscriber_id"] for s in registry_blast]
+        lineage_enrichment = compute_transitive_depth(subscriber_ids, lineage_path)
+        print(f"  Step 2 — Lineage seeds matched: {lineage_enrichment['seeds']}")
         print(f"  Step 2 — Lineage enrichment (direct): {lineage_enrichment['direct']}")
 
         # Step 3 — Git blame
-        # Attempt to map failing_field back to a source file path via the contract server config
-        # Fall back to the data file path derived from the report path
-        source_file = violation_report_path  # best available guess without contract lookup
+        # blame_file is provided explicitly via CLI (e.g. create_violation.py).
+        # Falls back to violation_report_path if not specified.
+        source_file = blame_file if blame_file else violation_report_path
         commits = get_recent_commits(source_file, repo_root=repo_root, days=git_days)
         blame = score_candidates(commits, run_timestamp, lineage_distance=0)
         print(f"  Step 3 — Git blame candidates: {len(blame)}")
@@ -360,6 +398,9 @@ if __name__ == "__main__":
                         help="Git repository root for git blame")
     parser.add_argument("--git-days", type=int, default=14,
                         help="Number of days back to search git history")
+    parser.add_argument("--blame-file", default=None,
+                        help="File to run git blame on (e.g. create_violation.py). "
+                             "Defaults to the violation report path if not specified.")
     args = parser.parse_args()
 
     attribute_violations(
@@ -369,4 +410,5 @@ if __name__ == "__main__":
         out_path=args.output,
         repo_root=args.repo_root,
         git_days=args.git_days,
+        blame_file=args.blame_file,
     )

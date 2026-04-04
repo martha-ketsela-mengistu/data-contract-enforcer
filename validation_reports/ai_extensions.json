@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-04-04T22:02:28.933543+00:00",
+  "embedding_drift": {
+    "status": "PASS",
+    "drift_score": 0.0,
+    "threshold": 0.15,
+    "interpretation": "stable"
+  },
+  "prompt_validation": {
+    "valid": 598,
+    "quarantined": 0
+  },
+  "output_violation_rate": {
+    "total_outputs": 399,
+    "schema_violations": 0,
+    "violation_rate": 0.0,
+    "trend": "unknown",
+    "status": "PASS",
+    "baseline_rate": null
+  }
+}

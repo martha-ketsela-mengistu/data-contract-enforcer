@@ -1,0 +1,94 @@
+{
+  "contract_id": "week3-document-refinery-extractions",
+  "analyzed_at": "2026-04-04T21:34:44.103491+00:00",
+  "old_snapshot": {
+    "title": "Auto-generated contract for week3-document-refinery-extractions",
+    "version": "1.0.0",
+    "owner": "generated-by-enforcer"
+  },
+  "new_snapshot": {
+    "title": "Auto-generated contract for week3-document-refinery-extractions",
+    "version": "1.0.1",
+    "owner": "generated-by-enforcer"
+  },
+  "changes": [
+    {
+      "field": "doc_id",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "entities",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "extracted_at",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "extracted_facts.confidence",
+      "classification": "BREAKING",
+      "reason": "Range change maximum 1.0 -> 100.0 (widened)"
+    },
+    {
+      "field": "extracted_facts.entity_refs",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "extracted_facts.fact_id",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "extracted_facts.page_ref",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "extracted_facts.source_excerpt",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "extracted_facts.text",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "extraction_model",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "processing_time_ms",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "source_hash",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "source_path",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "token_count.input",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    },
+    {
+      "field": "token_count.output",
+      "classification": "COMPATIBLE",
+      "reason": "No material change"
+    }
+  ],
+  "breaking_count": 1,
+  "compatible_count": 14,
+  "verdict": "BREAKING"
+}

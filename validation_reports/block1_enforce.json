@@ -1,0 +1,25 @@
+{
+  "report_id": "9943fd98-3751-4ede-9e82-ae0ed864ffb4",
+  "contract_id": "week3-extractions",
+  "snapshot_id": "ddffa4dfb233484c8d399062450bbc8db72e0ba3b76b17ff5c11cc831952e3a0",
+  "run_timestamp": "2026-04-04T16:59:43.572655Z",
+  "total_checks": 24,
+  "passed": 23,
+  "failed": 1,
+  "warned": 0,
+  "errored": 0,
+  "results": [
+    {
+      "check_id": "week3-extractions.max(extracted_facts.confidence) <= 1.0",
+      "column_name": "extracted_facts.confidence",
+      "check_type": "range",
+      "status": "FAIL",
+      "actual_value": "1 values out of range",
+      "expected": "valid",
+      "severity": "HIGH",
+      "records_failing": 1,
+      "sample_failing": [],
+      "message": "Violation of contract clause: max(extracted_facts.confidence) <= 1.0"
+    }
+  ]
+}

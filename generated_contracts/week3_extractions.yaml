@@ -25,14 +25,12 @@ schema:
     required: true
     description: Auto-inferred field source_hash
   entities:
-    type: string
+    type: array
     required: false
     description: Auto-inferred field entities
   extraction_model:
     type: string
     required: true
-    enum:
-    - unknown
     description: Auto-inferred field extraction_model
   processing_time_ms:
     type: number
@@ -48,13 +46,11 @@ schema:
     type: number
     required: true
     minimum: 0.0
-    maximum: 0.0
     description: Auto-inferred field token_count.input
   token_count.output:
     type: number
     required: true
     minimum: 0.0
-    maximum: 0.0
     description: Auto-inferred field token_count.output
   extracted_facts.fact_id:
     type: string
@@ -84,8 +80,6 @@ schema:
   extracted_facts.source_excerpt:
     type: string
     required: true
-    enum:
-    - unknown
     description: Auto-inferred field extracted_facts.source_excerpt
 quality:
   type: SodaChecks
